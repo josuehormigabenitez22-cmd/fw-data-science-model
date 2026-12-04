@@ -1,0 +1,32 @@
+[workspace]
+authors = ["Josue Hormiga <262996177+josuehormigabenitez22-cmd@users.noreply.github.com>"]
+channels = ["conda-forge"]
+name = "first-week-as-data-science"
+description = "Honest churn-risk model for a fictional telco (FibraNova)"
+platforms = ["win-64", "linux-64"]
+version = "0.1.0"
+
+
+[dependencies]
+# Runtime: what the code in src/ imports
+python = "3.12.*"
+numpy = ">=2.0"
+pandas = ">=3.0,<4"
+scikit-learn = ">=1.5"
+matplotlib = ">=3.9"
+python-duckdb = ">=1.1"
+# Dev tools: lint, format, tests
+ruff = ">=0.6"
+pytest = ">=8"
+
+
+[tasks]
+explore = "python src/01_explore.py"
+clean = "python src/02_clean.py"
+model = "python src/03_model.py"
+evaluate = "python src/04_evaluate.py"
+list = "python src/05_list.py"
+pipeline = { depends-on = ["clean", "model", "evaluate", "list"] }
+lint = "ruff check ."
+format = "ruff format ."
+test = "pytest"

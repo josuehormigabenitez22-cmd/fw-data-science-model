@@ -1,0 +1,22 @@
+# Project metadata and tool settings.
+# Dependencies live ONLY in pixi.toml (single source of truth).
+
+[project]
+name = "first-week-as-data-science"
+version = "0.1.0"
+description = "Honest churn-risk model for a fictional telco (FibraNova)"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Josue Hormiga" }]
+
+[tool.ruff]
+line-length = 88
+extend-exclude = [".pixi"]
+
+[tool.ruff.lint]
+# E/W: PEP 8 style · F: real errors · I: import order · B: common bugs · UP: modern syntax
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
