@@ -12,6 +12,7 @@ authors = [{ name = "Josue Hormiga" }]
 [tool.ruff]
 line-length = 88
 extend-exclude = [".pixi"]
+src = ["src"]
 
 [tool.ruff.lint]
 # E/W: PEP 8 style · F: real errors · I: import order · B: common bugs · UP: modern syntax
