@@ -3,9 +3,11 @@ Trains the churn models: splits the model table into train and test,
 fills the missing antiguedad_meses with the train median and fits two logistic
 regressions with the same rows: one with gestion_retencion (the leak) and one honest
 model without it. Saves their test predictions and coefficients for 04_evaluate.py
+and the trained models for 05_list.py
 """
 
 # Imports
+import pickle
 from pathlib import Path
 
 import pandas as pd
@@ -81,4 +83,8 @@ for name, features in feature_sets.items():
     coefficients = pd.DataFrame({"feature": features, "coeficiente": model.coef_[0]})
     coefficients.to_csv(outputs_dir / f"coefficients_{name}.csv", index=False)
 
-print("\n\nTest predictions and coefficients saved in:", outputs_dir)
+    # Save the trained model, so 05_list.py can score today's clients with it
+    with open(outputs_dir / f"model_{name}.pkl", "wb") as model_file:
+        pickle.dump(model, model_file)
+
+print("\n\nTest predictions, coefficients and models saved in:", outputs_dir)
