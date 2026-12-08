@@ -25,8 +25,9 @@ explore = "python src/01_explore.py"
 clean = "python src/02_clean.py"
 model = "python src/03_model.py"
 evaluate = "python src/04_evaluate.py"
+signals = "python src/signals.py"
 list = "python src/05_list.py"
-pipeline = { depends-on = ["clean", "model", "evaluate", "list"] }
+pipeline = { depends-on = ["clean", "model", "evaluate", "signals", "list"] }
 lint = "ruff check ."
 format = "ruff format ."
 test = "pytest"
