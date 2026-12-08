@@ -1,5 +1,7 @@
 # FibraNova — Modelo de riesgo de baja
 
+**Español** · [English](README.en.md)
+
 FibraNova es una operadora ficticia. Su equipo de retención solo puede llamar a unos pocos
 miles de clientes al mes, así que necesita saber a quién llamar primero. Este proyecto
 limpia los datos de clientes, entrena un modelo **honesto** (solo usa datos que existen en
