@@ -1,7 +1,8 @@
 """
-Trains the first churn model: splits the model table into train and test,
-fills the missing antiguedad_meses with the train median, fits a logistic regression
-and measures its accuracy. gestion_retencion is still inside on purpose (the leak)
+Trains the churn models: splits the model table into train and test,
+fills the missing antiguedad_meses with the train median and fits two logistic
+regressions with the same rows: one with gestion_retencion (the leak) and one honest
+model without it. Saves their test predictions and coefficients for 04_evaluate.py
 """
 
 # Imports
@@ -22,16 +23,19 @@ random_state = 42
 # Read the model table made by 02_clean.py
 model_table = pd.read_csv(outputs_dir / "model_table.csv")
 
-# Split features (x) and target (y); gestion_retencion is the leak we keep for now
-features = [
+# Two feature lists: the honest one (exists before the churn) and one with the leak
+honest_features = [
     "antiguedad_meses",
     "cuota_mensual",
     "consumo_gb_medio",
     "n_tickets",
     "contrato_mensual",
-    "gestion_retencion",
 ]
-x = model_table[features]
+leak_features = honest_features + ["gestion_retencion"]
+feature_sets = {"leak": leak_features, "honest": honest_features}
+
+# Split features (x) and target (y); x keeps all the columns, each model picks its own
+x = model_table[leak_features]
 y = model_table["se_fue"]
 
 # Split into train and test; stratify keeps the same share of churners in both
@@ -50,25 +54,31 @@ print("Filled in test:", x_test["antiguedad_meses"].isnull().sum())
 x_train = x_train.fillna({"antiguedad_meses": tenure_median})
 x_test = x_test.fillna({"antiguedad_meses": tenure_median})
 
-# Train the logistic regression with the train set only
-model = LogisticRegression(max_iter=1000, random_state=random_state)
-model.fit(x_train, y_train)
+# Train one model per feature list, always with the same train and test rows
+for name, features in feature_sets.items():
+    # Train the logistic regression with the train set only
+    model = LogisticRegression(max_iter=1000, random_state=random_state)
+    model.fit(x_train[features], y_train)
 
-# Predict on the test set (rows the model never saw) and measure the accuracy
-test_prediction = model.predict(x_test)
-test_probability = model.predict_proba(x_test)[:, 1]
-print(
-    "\n\nAccuracy on the test set:", round(accuracy_score(y_test, test_prediction), 3)
-)
+    # Predict on the test set (rows the model never saw) and measure the accuracy
+    test_prediction = model.predict(x_test[features])
+    test_probability = model.predict_proba(x_test[features])[:, 1]
+    test_accuracy = accuracy_score(y_test, test_prediction)
+    print(f"\n\nAccuracy on the test set ({name} model):", round(test_accuracy, 3))
 
-# Save the test predictions so 04_evaluate.py can look at them
-test_results = pd.DataFrame(
-    {
-        "cliente_id": model_table.loc[x_test.index, "cliente_id"],
-        "se_fue": y_test,
-        "prediccion": test_prediction,
-        "probabilidad": test_probability,
-    }
-)
-test_results.to_csv(outputs_dir / "test_predictions.csv", index=False)
-print("\n\nTest predictions saved in:", outputs_dir / "test_predictions.csv")
+    # Save the test predictions so 04_evaluate.py can look at them
+    test_results = pd.DataFrame(
+        {
+            "cliente_id": model_table.loc[x_test.index, "cliente_id"],
+            "se_fue": y_test,
+            "prediccion": test_prediction,
+            "probabilidad": test_probability,
+        }
+    )
+    test_results.to_csv(outputs_dir / f"test_predictions_{name}.csv", index=False)
+
+    # Save the coefficients: how much each feature pushes towards se_fue = 1
+    coefficients = pd.DataFrame({"feature": features, "coeficiente": model.coef_[0]})
+    coefficients.to_csv(outputs_dir / f"coefficients_{name}.csv", index=False)
+
+print("\n\nTest predictions and coefficients saved in:", outputs_dir)
